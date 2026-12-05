@@ -2,7 +2,7 @@
 // Offline support. The app shell is cached on the first visit. Later visits
 // try the network first and fall back to the cache, so the app still opens
 // with no connection. Nothing outside this site is ever requested.
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CACHE = "patternsmith-" + VERSION;
 const SHELL = [
   "./",

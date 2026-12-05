@@ -1,6 +1,6 @@
 {
   "name": "patternsmith",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A regular expression and JSON tester that runs entirely on this device.",
   "private": true,
   "type": "module",
