@@ -1,0 +1,13 @@
+{
+  "name": "Patternsmith",
+  "short_name": "Patternsmith",
+  "description": "A regular expression and JSON tester that runs entirely on this device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121019",
+  "theme_color": "#5a3fd1",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

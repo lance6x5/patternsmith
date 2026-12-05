@@ -1,0 +1,208 @@
+<!-- Patternsmith · © 2026 Silverlight DevTech. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'" />
+  <meta name="description" content="A regular expression and JSON tester that runs entirely on this device." />
+  <meta name="theme-color" content="#5a3fd1" />
+  <title>Patternsmith</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <rect class="logo-bg" width="48" height="48" rx="12" />
+        <path class="logo-mark" d="M12 17h6m6 0h6m6 0h-6M12 31h24" />
+        <circle class="logo-mark-fill" cx="18" cy="24" r="3" />
+        <circle class="logo-mark-fill" cx="30" cy="24" r="3" />
+      </svg>
+      <div>
+        <h1>Patternsmith</h1>
+        <p class="tagline">Regular expressions and JSON, tested on this device</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Tools">
+      <button id="tab-regex" type="button" class="tab" aria-current="page">Regex tester</button>
+      <button id="tab-json" type="button" class="tab">JSON tool</button>
+    </nav>
+    <div class="header-actions">
+      <button id="sound-toggle" type="button" class="pill" aria-pressed="false">Sound off</button>
+      <button id="theme-toggle" type="button" class="pill">Dark theme</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= Regex tester ================= -->
+    <section id="view-regex" class="view" aria-labelledby="tab-regex">
+      <div class="layout">
+        <div class="card tester">
+          <div class="card-head">
+            <h2>Pattern</h2>
+            <label class="starter">
+              <span>Starter</span>
+              <select id="regex-starter"><option value="">Choose an example</option></select>
+            </label>
+          </div>
+
+          <label for="pattern" class="field-label">Regular expression</label>
+          <div class="pattern-line">
+            <span class="slash" aria-hidden="true">/</span>
+            <input id="pattern" type="text" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="\d{3}-\d{4}" />
+            <span class="slash" aria-hidden="true">/</span>
+          </div>
+
+          <fieldset id="flags" class="flags">
+            <legend>Flags</legend>
+            <label class="flag"><input type="checkbox" value="g" checked /> <span class="flag-key">g</span> <span class="flag-name">global</span></label>
+            <label class="flag"><input type="checkbox" value="i" /> <span class="flag-key">i</span> <span class="flag-name">ignore case</span></label>
+            <label class="flag"><input type="checkbox" value="m" /> <span class="flag-key">m</span> <span class="flag-name">multiline</span></label>
+            <label class="flag"><input type="checkbox" value="s" /> <span class="flag-key">s</span> <span class="flag-name">dot matches line breaks</span></label>
+            <label class="flag"><input type="checkbox" value="u" /> <span class="flag-key">u</span> <span class="flag-name">unicode</span></label>
+          </fieldset>
+
+          <p id="pattern-error" class="problem" role="alert" hidden></p>
+          <p id="risk-chip" class="chip warn" hidden>catastrophic-risk</p>
+          <p id="risk-note" class="notice warn-text" hidden></p>
+
+          <label for="sample" class="field-label">Test text</label>
+          <textarea id="sample" rows="6" spellcheck="false">Write to ada@example.com or grace.hopper@navy.mil before Friday.</textarea>
+
+          <div id="regex-results" class="results">
+            <div class="status-row">
+              <p id="result-status" class="status" role="status" aria-live="polite" data-state="idle">
+                <span id="match-count" class="counter" data-value="0">0</span>
+                <span id="match-word"> matches. Type a pattern to start.</span>
+              </p>
+              <span id="timing" class="muted"></span>
+            </div>
+            <p id="limit-msg" class="notice" role="alert" hidden></p>
+            <div id="timeline" class="timeline" aria-hidden="true"></div>
+
+            <h3>Highlighted text</h3>
+            <div id="highlight" class="highlight" aria-label="Test text with the matches highlighted"></div>
+
+            <h3>Matches</h3>
+            <p id="matches-empty" class="empty"></p>
+            <div class="table-wrap">
+              <table id="matches-table">
+                <caption class="visually-hidden">Every match, its position and its capture groups</caption>
+                <thead>
+                  <tr><th scope="col">#</th><th scope="col">Index</th><th scope="col">Match</th><th scope="col">Groups</th></tr>
+                </thead>
+                <tbody id="matches-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="side">
+          <section class="card" aria-labelledby="replace-title">
+            <h2 id="replace-title">Replace</h2>
+            <label for="replacement" class="field-label">Replacement</label>
+            <input id="replacement" type="text" class="mono" autocomplete="off" spellcheck="false" value="$1 at $2" />
+            <p class="hint">Use $1 for group 1, $&amp; for the whole match, or $&lt;name&gt; for a named group.</p>
+            <p id="replace-count" class="muted" aria-live="polite"></p>
+            <pre id="replace-output" class="output" tabindex="0" aria-label="Replacement preview"></pre>
+          </section>
+
+          <section class="card" aria-labelledby="explain-title">
+            <h2 id="explain-title">Explanation</h2>
+            <p id="explain-summary" class="muted" aria-live="polite"></p>
+            <ol id="explain" class="tokens"></ol>
+          </section>
+
+          <section class="card" aria-labelledby="history-title">
+            <div class="card-head">
+              <h2 id="history-title">History</h2>
+              <button id="history-clear" type="button" class="ghost">Clear history</button>
+            </div>
+            <p id="history-empty" class="empty">Nothing saved yet. Tests you run stay here, on this device.</p>
+            <ul id="history" class="history"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= JSON tool ================= -->
+    <section id="view-json" class="view" aria-labelledby="tab-json" hidden>
+      <div class="layout">
+        <div class="card">
+          <div class="card-head">
+            <h2>JSON input</h2>
+            <label class="starter">
+              <span>Starter</span>
+              <select id="json-starter"><option value="">Choose an example</option></select>
+            </label>
+          </div>
+          <label for="json-input" class="field-label">Paste or type JSON</label>
+          <textarea id="json-input" class="mono code-area" rows="14" spellcheck="false" aria-describedby="json-status"></textarea>
+
+          <div class="button-row" role="group" aria-label="JSON actions">
+            <button id="json-format" type="button" class="primary">Format</button>
+            <button id="json-minify" type="button">Minify</button>
+            <button id="json-copy" type="button">Copy output</button>
+            <button id="json-clear" type="button" class="ghost">Clear</button>
+          </div>
+
+          <div id="json-status" class="json-status" data-state="idle">
+            <svg id="json-icon-ok" class="status-icon ok" viewBox="0 0 24 24" hidden aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="10" />
+              <path class="tick" d="M7 12.5l3.2 3.2L17 9" />
+            </svg>
+            <svg id="json-icon-bad" class="status-icon bad" viewBox="0 0 24 24" hidden aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="10" />
+              <path class="tick" d="M8.5 8.5l7 7m0-7l-7 7" />
+            </svg>
+            <p id="json-message" class="json-message" role="status" aria-live="polite">Paste or type JSON to check it.</p>
+          </div>
+          <pre id="json-caret" class="caret" hidden></pre>
+        </div>
+
+        <div class="side">
+          <section class="card" aria-labelledby="output-title">
+            <div class="card-head">
+              <h2 id="output-title">Output</h2>
+              <p class="muted"><span id="json-count" class="counter" data-value="0">0</span> values</p>
+            </div>
+            <pre id="json-output" class="output code-area" tabindex="0" aria-label="Formatted output"></pre>
+            <p id="json-output-note" class="hint" aria-live="polite">Format or minify to see the result here.</p>
+          </section>
+
+          <section class="card" aria-labelledby="tree-title">
+            <div class="card-head">
+              <h2 id="tree-title">Tree</h2>
+              <div class="button-row tight">
+                <button id="tree-expand" type="button" class="ghost">Expand all</button>
+                <button id="tree-collapse" type="button" class="ghost">Collapse all</button>
+              </div>
+            </div>
+            <p id="tree-empty" class="empty"></p>
+            <ul id="json-tree" class="tree" aria-label="JSON tree"></ul>
+          </section>
+
+          <section class="card" aria-labelledby="query-title">
+            <h2 id="query-title">Path query</h2>
+            <label for="path-query" class="field-label">Path</label>
+            <input id="path-query" type="text" class="mono" autocomplete="off" spellcheck="false" placeholder="items[0].name" />
+            <p class="hint">Names with a dot, [0] for array items, and ["quoted name"] for other keys. A leading $ is allowed.</p>
+            <p id="path-result" class="path-result" role="status" aria-live="polite" data-state="idle">Try items[0].name or a bare name such as orderId.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Everything runs on this device. Nothing you type is sent anywhere.</p>
+  </footer>
+</body>
+</html>

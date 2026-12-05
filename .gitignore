@@ -1,0 +1,8 @@
+# Build output and local certificates (never commit)
+dist/
+.cert/
+.claude/
+
+# Browser test profiles
+*-test-*/
+.chrome-profile*/
