@@ -44,25 +44,17 @@ function ratio(a, b) {
 /** The pairs of colours that appear together on screen: [text, background, minimum ratio, label]. */
 const PAIRS = [
   ["text", "bg", 4.5, "body text on the page"],
-  ["text", "surface", 4.5, "text on cards"],
-  ["text", "surface-2", 4.5, "text on tinted panels"],
-  ["text", "code-bg", 4.5, "code and output text"],
-  ["muted", "surface", 4.5, "secondary text on cards"],
-  ["muted", "surface-2", 4.5, "secondary text on tinted panels"],
-  ["accent-ink", "accent", 4.5, "primary button label"],
-  ["accent-text", "accent-soft", 4.5, "selected tab and selected flag"],
-  ["accent-text", "surface", 4.5, "tree keys and counters"],
-  ["accent-text", "surface-2", 4.5, "explanation tokens"],
+  ["text", "surface", 4.5, "text in fields and proofs"],
+  ["muted", "bg", 4.5, "secondary text, kickers and hints"],
+  ["muted", "surface", 4.5, "secondary text in fields"],
+  ["placeholder", "surface", 4.5, "placeholder text in fields"],
+  ["proof", "bg", 4.5, "proofing red: footnote numbers, margin notes and queries"],
+  ["proof", "surface", 4.5, "proofing red inside the proof and the tables"],
+  ["on-ink", "text", 4.5, "inverted type: selected tab, primary button, hover"],
   ["ok", "surface", 4.5, "valid JSON message"],
-  ["danger", "surface", 4.5, "error message on cards"],
-  ["danger", "surface-2", 4.5, "error message in a notice"],
-  ["warn", "surface-2", 4.5, "warning note"],
-  ["chip-warn-text", "chip-warn-bg", 4.5, "catastrophic-risk chip"],
-  ["mark-text", "mark-bg", 4.5, "highlighted match"],
-  ["text", "accent-soft", 4.5, "text over a soft accent"],
-  ["focus", "surface", 3, "focus ring on cards"],
+  ["border", "surface", 3, "field and button outlines"],
   ["focus", "bg", 3, "focus ring on the page"],
-  ["accent", "surface", 3, "checkboxes and timeline bars"],
+  ["rule", "bg", 3, "column and section rules"],
 ];
 
 for (const [name, selector] of [
@@ -80,11 +72,17 @@ for (const [name, selector] of [
   });
 }
 
+test("both themes use one and the same proofing red", () => {
+  const light = palette(':root,\n:root[data-theme="light"]');
+  const dark = palette(':root[data-theme="dark"]');
+  assert.equal(light.proof, dark.proof);
+});
+
 test("the two themes define the same set of colours", () => {
   const light = Object.keys(palette(":root,\n:root[data-theme=\"light\"]")).sort();
   const dark = Object.keys(palette(':root[data-theme="dark"]')).sort();
   const shared = light.filter((k) => dark.includes(k));
-  // Dark may leave out nothing that light has (the --ease curve and aurora are shared by name only).
-  assert.deepEqual(dark.filter((k) => !light.includes(k)), []);
-  assert.ok(shared.length >= 20);
+  // Each theme sets every colour itself; nothing is inherited from the other.
+  assert.deepEqual(dark, light);
+  assert.ok(shared.length >= 12);
 });

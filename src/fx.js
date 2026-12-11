@@ -55,35 +55,40 @@ export function enter(el, index, step = 35, className = "enter") {
 }
 
 /**
- * A short burst of particles from the middle of an element. Skipped when motion is reduced.
+ * An editor's ring: a red pen circle drawn once around an element, then lifted
+ * away. Used for the first success of a session. Skipped when motion is reduced.
  * @param {HTMLElement} anchor
- * @param {HTMLElement | null} layer where the particles go (position fixed, full screen)
- * @param {number} [count]
+ * @param {HTMLElement | null} layer where the ring goes (position fixed, full screen)
  */
-export function burst(anchor, layer, count = 16) {
+export function circleMark(anchor, layer) {
   if (!layer || reducedMotion() || typeof anchor.animate !== "function") return;
   const rect = anchor.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  for (let k = 0; k < count; k++) {
-    const p = document.createElement("span");
-    p.className = `particle particle-${k % 4}`;
-    p.style.setProperty("left", `${cx}px`);
-    p.style.setProperty("top", `${cy}px`);
-    layer.append(p);
-    const angle = (k / count) * Math.PI * 2 + Math.random() * 0.35;
-    const distance = 70 + Math.random() * 70;
-    const dx = Math.cos(angle) * distance;
-    const dy = Math.sin(angle) * distance;
-    const anim = p.animate(
-      [
-        { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
-        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.3)`, opacity: 0 },
-      ],
-      { duration: 650 + Math.random() * 300, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" },
-    );
-    anim.onfinish = () => p.remove();
-  }
+  if (rect.width === 0 && rect.height === 0) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const padX = Math.max(14, rect.width * 0.35);
+  const padY = Math.max(8, rect.height * 0.22);
+  const ring = document.createElementNS(NS, "svg");
+  ring.setAttribute("class", "proof-ring");
+  ring.setAttribute("viewBox", "0 0 100 60");
+  ring.setAttribute("preserveAspectRatio", "none");
+  ring.style.setProperty("left", `${rect.left - padX}px`);
+  ring.style.setProperty("top", `${rect.top - padY}px`);
+  ring.style.setProperty("width", `${rect.width + padX * 2}px`);
+  ring.style.setProperty("height", `${rect.height + padY * 2}px`);
+  const stroke = document.createElementNS(NS, "path");
+  // One hand-drawn loop that overshoots its start, as a pen does.
+  stroke.setAttribute("d", "M78 7C58 1 22 3 8 20C-3 34 14 55 48 56C80 57 99 45 96 28C94 15 80 6 62 5");
+  stroke.setAttribute("pathLength", "1");
+  stroke.setAttribute("vector-effect", "non-scaling-stroke");
+  ring.append(stroke);
+  layer.append(ring);
+  stroke.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+    duration: 520,
+    easing: "cubic-bezier(.3,.6,.2,1)",
+    fill: "forwards",
+  });
+  const lift = ring.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1700, fill: "forwards" });
+  lift.onfinish = () => ring.remove();
 }
 
 /** @type {AudioContext | null} */

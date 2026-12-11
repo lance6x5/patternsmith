@@ -37,6 +37,28 @@ export function byId(id) {
   return node;
 }
 
+/**
+ * A small line icon drawn from one or more SVG path definitions. Icons are
+ * decorative: the control that holds one carries the text or label.
+ * @param {string[]} paths
+ * @param {string} [className]
+ * @returns {SVGSVGElement}
+ */
+export function icon(paths, className = "icon") {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = /** @type {SVGSVGElement} */ (document.createElementNS(NS, "svg"));
+  svg.setAttribute("class", className);
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const d of paths) {
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+}
+
 /** @param {Element} node */
 export function clear(node) {
   node.replaceChildren();

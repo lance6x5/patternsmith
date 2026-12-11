@@ -34,7 +34,7 @@
   check("the last saved test is restored into the tester", q("#pattern")?.value === "(\\d{4})-(\\d{2})", q("#pattern")?.value);
   check("the restored test shows its matches", await until(() => document.querySelectorAll("#highlight mark").length === 2));
   check("the view opens where it was (regex)", visible("#view-regex") && !visible("#view-json"));
-  check("the theme button offers the other theme", q("#theme-toggle")?.textContent === (saved?.theme === "dark" ? "Light theme" : "Dark theme"));
+  check("the theme button offers the other theme", q("#theme-toggle")?.textContent?.trim() === (saved?.theme === "dark" ? "Light theme" : "Dark theme"));
   check("the layout fits this width", document.documentElement.scrollWidth <= window.innerWidth + 1);
   return results;
 })();

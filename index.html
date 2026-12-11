@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="description" content="A regular expression and JSON tester that runs entirely on this device." />
-  <meta name="theme-color" content="#5a3fd1" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <title>Patternsmith</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -14,39 +15,50 @@
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to the tools</a>
   <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
 
-  <header class="site-header">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-        <rect class="logo-bg" width="48" height="48" rx="12" />
-        <path class="logo-mark" d="M12 17h6m6 0h6m6 0h-6M12 31h24" />
-        <circle class="logo-mark-fill" cx="18" cy="24" r="3" />
-        <circle class="logo-mark-fill" cx="30" cy="24" r="3" />
-      </svg>
-      <div>
-        <h1>Patternsmith</h1>
-        <p class="tagline">Regular expressions and JSON, tested on this device</p>
+  <header class="masthead">
+    <div class="masthead-bar">
+      <p class="edition">Galley proof <span aria-hidden="true">·</span> checked on this device</p>
+      <div class="header-actions">
+        <button id="sound-toggle" type="button" class="quiet" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+            <path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" />
+          </svg>
+          <span class="btn-label">Sound off</span>
+        </button>
+        <button id="theme-toggle" type="button" class="quiet">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="8" />
+            <path class="fill" d="M12 4a8 8 0 0 1 0 16z" />
+          </svg>
+          <span class="btn-label">Dark theme</span>
+        </button>
       </div>
     </div>
-    <nav class="tabs" aria-label="Tools">
-      <button id="tab-regex" type="button" class="tab" aria-current="page">Regex tester</button>
-      <button id="tab-json" type="button" class="tab">JSON tool</button>
-    </nav>
-    <div class="header-actions">
-      <button id="sound-toggle" type="button" class="pill" aria-pressed="false">Sound off</button>
-      <button id="theme-toggle" type="button" class="pill">Dark theme</button>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path class="logo-ink" d="M14 9H7v30h7M34 9h7v30h-7" />
+        <path class="logo-proof" d="M16 33l8-13 8 13" />
+      </svg>
+      <h1>Patternsmith</h1>
     </div>
+    <p class="tagline">Regular expressions and JSON, tested on this device</p>
+    <nav class="tabs" aria-label="Tools">
+      <button id="tab-regex" type="button" class="tab" aria-current="page"><span class="tab-no" aria-hidden="true">I.</span> Regex tester</button>
+      <button id="tab-json" type="button" class="tab"><span class="tab-no" aria-hidden="true">II.</span> JSON tool</button>
+    </nav>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <!-- ================= Regex tester ================= -->
     <section id="view-regex" class="view" aria-labelledby="tab-regex">
       <div class="layout">
-        <div class="card tester">
-          <div class="card-head">
-            <h2>Pattern</h2>
+        <div class="panel tester">
+          <div class="panel-head">
+            <h2><span class="kicker" aria-hidden="true">§ 1</span> Pattern</h2>
             <label class="starter">
               <span>Starter</span>
               <select id="regex-starter"><option value="">Choose an example</option></select>
@@ -69,9 +81,9 @@
             <label class="flag"><input type="checkbox" value="u" /> <span class="flag-key">u</span> <span class="flag-name">unicode</span></label>
           </fieldset>
 
-          <p id="pattern-error" class="problem" role="alert" hidden></p>
+          <p id="pattern-error" class="problem query" role="alert" hidden></p>
           <p id="risk-chip" class="chip warn" hidden>catastrophic-risk</p>
-          <p id="risk-note" class="notice warn-text" hidden></p>
+          <p id="risk-note" class="notice query" hidden></p>
 
           <label for="sample" class="field-label">Test text</label>
           <textarea id="sample" rows="6" spellcheck="false">Write to ada@example.com or grace.hopper@navy.mil before Friday.</textarea>
@@ -82,9 +94,9 @@
                 <span id="match-count" class="counter" data-value="0">0</span>
                 <span id="match-word"> matches. Type a pattern to start.</span>
               </p>
-              <span id="timing" class="muted"></span>
+              <span id="timing" class="muted timing"></span>
             </div>
-            <p id="limit-msg" class="notice" role="alert" hidden></p>
+            <p id="limit-msg" class="notice query" role="alert" hidden></p>
             <div id="timeline" class="timeline" aria-hidden="true"></div>
 
             <h3>Highlighted text</h3>
@@ -96,7 +108,7 @@
               <table id="matches-table">
                 <caption class="visually-hidden">Every match, its position and its capture groups</caption>
                 <thead>
-                  <tr><th scope="col">#</th><th scope="col">Index</th><th scope="col">Match</th><th scope="col">Groups</th></tr>
+                  <tr><th scope="col">#</th><th scope="col">Index</th><th scope="col">Match</th><th scope="col" class="margin-col">Groups</th></tr>
                 </thead>
                 <tbody id="matches-body"></tbody>
               </table>
@@ -105,24 +117,25 @@
         </div>
 
         <div class="side">
-          <section class="card" aria-labelledby="replace-title">
-            <h2 id="replace-title">Replace</h2>
+          <section class="panel" aria-labelledby="replace-title">
+            <h2 id="replace-title"><span class="kicker" aria-hidden="true">§ 2</span> Replace</h2>
             <label for="replacement" class="field-label">Replacement</label>
             <input id="replacement" type="text" class="mono" autocomplete="off" spellcheck="false" value="$1 at $2" />
             <p class="hint">Use $1 for group 1, $&amp; for the whole match, or $&lt;name&gt; for a named group.</p>
-            <p id="replace-count" class="muted" aria-live="polite"></p>
+            <p id="replace-count" class="muted count-line" aria-live="polite"></p>
             <pre id="replace-output" class="output" tabindex="0" aria-label="Replacement preview"></pre>
           </section>
 
-          <section class="card" aria-labelledby="explain-title">
-            <h2 id="explain-title">Explanation</h2>
-            <p id="explain-summary" class="muted" aria-live="polite"></p>
+          <section class="panel" aria-labelledby="explain-title">
+            <h2 id="explain-title"><span class="kicker" aria-hidden="true">§ 3</span> Explanation</h2>
+            <p id="explain-summary" class="muted summary" aria-live="polite"></p>
+            <p id="explain-pattern" class="annotated" aria-hidden="true"></p>
             <ol id="explain" class="tokens"></ol>
           </section>
 
-          <section class="card" aria-labelledby="history-title">
-            <div class="card-head">
-              <h2 id="history-title">History</h2>
+          <section class="panel" aria-labelledby="history-title">
+            <div class="panel-head">
+              <h2 id="history-title"><span class="kicker" aria-hidden="true">§ 4</span> History</h2>
               <button id="history-clear" type="button" class="ghost">Clear history</button>
             </div>
             <p id="history-empty" class="empty">Nothing saved yet. Tests you run stay here, on this device.</p>
@@ -135,9 +148,9 @@
     <!-- ================= JSON tool ================= -->
     <section id="view-json" class="view" aria-labelledby="tab-json" hidden>
       <div class="layout">
-        <div class="card">
-          <div class="card-head">
-            <h2>JSON input</h2>
+        <div class="panel">
+          <div class="panel-head">
+            <h2><span class="kicker" aria-hidden="true">§ 1</span> JSON input</h2>
             <label class="starter">
               <span>Starter</span>
               <select id="json-starter"><option value="">Choose an example</option></select>
@@ -159,8 +172,8 @@
               <path class="tick" d="M7 12.5l3.2 3.2L17 9" />
             </svg>
             <svg id="json-icon-bad" class="status-icon bad" viewBox="0 0 24 24" hidden aria-hidden="true" focusable="false">
-              <circle cx="12" cy="12" r="10" />
-              <path class="tick" d="M8.5 8.5l7 7m0-7l-7 7" />
+              <path class="tick" d="M6 18L18 6" />
+              <path class="tick" d="M6 6c3.5 0 6.5 2.6 7.6 6S18 18 18 18" />
             </svg>
             <p id="json-message" class="json-message" role="status" aria-live="polite">Paste or type JSON to check it.</p>
           </div>
@@ -168,18 +181,18 @@
         </div>
 
         <div class="side">
-          <section class="card" aria-labelledby="output-title">
-            <div class="card-head">
-              <h2 id="output-title">Output</h2>
-              <p class="muted"><span id="json-count" class="counter" data-value="0">0</span> values</p>
+          <section class="panel" aria-labelledby="output-title">
+            <div class="panel-head">
+              <h2 id="output-title"><span class="kicker" aria-hidden="true">§ 2</span> Output</h2>
+              <p class="muted value-count"><span id="json-count" class="counter small" data-value="0">0</span> values</p>
             </div>
             <pre id="json-output" class="output code-area" tabindex="0" aria-label="Formatted output"></pre>
             <p id="json-output-note" class="hint" aria-live="polite">Format or minify to see the result here.</p>
           </section>
 
-          <section class="card" aria-labelledby="tree-title">
-            <div class="card-head">
-              <h2 id="tree-title">Tree</h2>
+          <section class="panel" aria-labelledby="tree-title">
+            <div class="panel-head">
+              <h2 id="tree-title"><span class="kicker" aria-hidden="true">§ 3</span> Tree</h2>
               <div class="button-row tight">
                 <button id="tree-expand" type="button" class="ghost">Expand all</button>
                 <button id="tree-collapse" type="button" class="ghost">Collapse all</button>
@@ -189,8 +202,8 @@
             <ul id="json-tree" class="tree" aria-label="JSON tree"></ul>
           </section>
 
-          <section class="card" aria-labelledby="query-title">
-            <h2 id="query-title">Path query</h2>
+          <section class="panel" aria-labelledby="query-title">
+            <h2 id="query-title"><span class="kicker" aria-hidden="true">§ 4</span> Path query</h2>
             <label for="path-query" class="field-label">Path</label>
             <input id="path-query" type="text" class="mono" autocomplete="off" spellcheck="false" placeholder="items[0].name" />
             <p class="hint">Names with a dot, [0] for array items, and ["quoted name"] for other keys. A leading $ is allowed.</p>
@@ -201,8 +214,9 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="colophon">
     <p>Everything runs on this device. Nothing you type is sent anywhere.</p>
+    <p class="colophon-type">Set in Playfair Display, Source Serif 4 and JetBrains Mono.</p>
   </footer>
 </body>
 </html>

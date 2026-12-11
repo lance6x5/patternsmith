@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-12-11
+- A new look: Patternsmith now reads like a galley proof. Black type on bright white (or white on true black in the dark theme), a newspaper-style masthead, and one proofing red used only for marks.
+- Matches in your test text are bracketed, underlined and numbered in red, the way an editor marks copy. An empty match shows as a proofreader's insertion caret.
+- Capture groups appear as numbered margin notes beside each match, and the explanation sets your pattern with footnote numbers, followed by one note per part, like a style guide.
+- A JSON error now shows a red caret under the exact column and an editor's note; other problems are flagged as an editor's "Query".
+- The first match or the first valid document is circled once in red pen. Everything still settles at once when your system asks for reduced motion.
+- Set in Playfair Display, Source Serif 4 and JetBrains Mono, which ship with the app and work offline.
+
 ## 0.1.1 — 2026-11-30
 - Published online at https://lance6x5.github.io/patternsmith/ (GitHub Pages), as well as running from this folder.
 - The source is kept on GitHub and synced automatically after every change.

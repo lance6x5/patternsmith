@@ -54,6 +54,7 @@ No npm packages are needed. `npm` is only used to run the scripts in `package.js
 ## Layout
 
 - `index.html`, `styles.css`: the page and its styling (colours for both themes are checked for contrast by a unit test).
+- `fonts/`: the three typefaces (Playfair Display, Source Serif 4, JetBrains Mono), listed with their checksums and licence in `THIRD-PARTY-NOTICES.md`.
 - `src/regex/`: tokenizer, matcher, risk check, time limit and worker.
 - `src/json/`: parser with positions, tree model, path query.
 - `src/ui/`: the page logic. `src/fx.js` holds the animations and sound.

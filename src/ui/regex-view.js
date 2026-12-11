@@ -3,7 +3,7 @@
 // The regex tester: pattern and flags, live matches, the match table, the
 // replacement preview, the explanation and the history.
 import { REGEX_STARTERS } from "../examples.js";
-import { burst, chime, countTo, enter, reducedMotion } from "../fx.js";
+import { chime, circleMark, countTo, enter, reducedMotion } from "../fx.js";
 import { checkFlags } from "../regex/matcher.js";
 import { findCatastrophicRisk } from "../regex/risk.js";
 import { TIME_LIMIT_MS } from "../regex/runner.js";
@@ -62,6 +62,7 @@ export function initRegexView(deps) {
   const replaceCount = byId("replace-count");
   const explainList = byId("explain");
   const explainSummary = byId("explain-summary");
+  const explainPattern = byId("explain-pattern");
   const historyList = byId("history");
   const historyEmpty = byId("history-empty");
   const results = byId("regex-results");
@@ -205,7 +206,7 @@ export function initRegexView(deps) {
     renderTable(matches, text);
     if (matches.length > 0 && !celebrated) {
       celebrated = true;
-      burst(matchCount, fxLayer);
+      circleMark(matchCount, fxLayer);
       chime(deps.soundOn());
     }
   }
@@ -321,9 +322,15 @@ export function initRegexView(deps) {
     clear(tableBody);
     setEmptyNote(matches.length > 0 ? null : text === "" ? "Add some sample text to test the pattern." : "No matches in this text.");
     matches.forEach((m, k) => {
-      const groupItems = m.groups.map((g) =>
-        h("li", { text: `${g.name ?? String(g.number)}: ${g.participated ? `"${g.text}"` : "(did not take part)"}` }),
-      );
+      // Each group is a margin note: its number (or name) in a proof ring, then its text.
+      const groupItems = m.groups.map((g) => {
+        const label = g.name ?? String(g.number);
+        return h("li", { className: g.participated ? "group-note" : "group-note absent" }, [
+          h("span", { className: label.length > 2 ? "group-no long" : "group-no", text: label }),
+          h("span", { className: "visually-hidden", text: ": " }),
+          h("span", { className: "group-text", text: g.participated ? `"${g.text}"` : "(did not take part)" }),
+        ]);
+      });
       const row = h("tr", {}, [
         h("th", { attrs: { scope: "row" }, text: String(k + 1) }),
         h("td", { text: String(m.index) }),
@@ -338,6 +345,7 @@ export function initRegexView(deps) {
   /** @param {string} pattern */
   function renderExplanation(pattern) {
     clear(explainList);
+    clear(explainPattern);
     if (pattern === "") {
       explainSummary.textContent = "Type a pattern and its parts will be explained here, one by one.";
       return;
@@ -349,13 +357,22 @@ export function initRegexView(deps) {
       `${explained} of ${tokens.length} parts explained` +
       (unexplained ? `. ${unexplained} ${unexplained === 1 ? "part is" : "parts are"} not explained by Patternsmith.` : ".") +
       (error ? ` Syntax problem: ${error.message}` : "");
+    // The pattern typeset once with a footnote number after each part; the notes follow.
+    tokens.forEach((t, k) => {
+      explainPattern.append(
+        h("span", { className: t.type === "unknown" ? "ann ann-unknown" : "ann" }, [
+          h("span", { className: "ann-text", text: t.text }),
+          h("sup", { className: "ann-no", text: String(k + 1) }),
+        ]),
+      );
+    });
     tokens.forEach((t, k) => {
       const item = h("li", { className: `token token-${t.type}` }, [
         h("code", { className: "token-text", text: t.text }),
         h("span", { className: "token-type", text: TYPE_LABELS[t.type] ?? t.type }),
         h("span", { className: "token-note", text: t.note }),
       ]);
-      item.style.setProperty("padding-inline-start", `${12 + t.depth * 16}px`);
+      item.style.setProperty("--depth", String(t.depth));
       explainList.append(item);
       enter(item, k, reducedMotion() ? 0 : 22, "slide");
     });

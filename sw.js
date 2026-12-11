@@ -2,7 +2,7 @@
 // Offline support. The app shell is cached on the first visit. Later visits
 // try the network first and fall back to the cache, so the app still opens
 // with no connection. Nothing outside this site is ever requested.
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const CACHE = "patternsmith-" + VERSION;
 const SHELL = [
   "./",
@@ -10,6 +10,13 @@ const SHELL = [
   "styles.css",
   "manifest.webmanifest",
   "icon.svg",
+  "fonts/jetbrains-mono-latin-400-normal.woff2",
+  "fonts/jetbrains-mono-latin-700-normal.woff2",
+  "fonts/playfair-display-latin-400-italic.woff2",
+  "fonts/playfair-display-latin-700-normal.woff2",
+  "fonts/source-serif-4-latin-400-italic.woff2",
+  "fonts/source-serif-4-latin-400-normal.woff2",
+  "fonts/source-serif-4-latin-600-normal.woff2",
   "src/main.js",
   "src/store.js",
   "src/examples.js",

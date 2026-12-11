@@ -30,11 +30,12 @@ export function startApp() {
 
   // Theme: the system setting until the user picks one, then their choice is remembered.
   const themeButton = byId("theme-toggle");
+  const themeLabel = themeButton.querySelector(".btn-label") ?? themeButton;
   const currentTheme = () => state.theme ?? (systemDark.matches ? "dark" : "light");
   const applyTheme = () => {
     const theme = currentTheme();
     document.documentElement.dataset.theme = theme;
-    themeButton.textContent = theme === "dark" ? "Light theme" : "Dark theme";
+    themeLabel.textContent = theme === "dark" ? "Light theme" : "Dark theme";
   };
   themeButton.addEventListener("click", () => {
     state = { ...state, theme: currentTheme() === "dark" ? "light" : "dark" };
@@ -48,9 +49,10 @@ export function startApp() {
 
   // Sound: off until the user switches it on, because a chime that repeats is not welcome everywhere.
   const soundButton = byId("sound-toggle");
+  const soundLabel = soundButton.querySelector(".btn-label") ?? soundButton;
   const applySound = () => {
     soundButton.setAttribute("aria-pressed", String(state.sound));
-    soundButton.textContent = state.sound ? "Sound on" : "Sound off";
+    soundLabel.textContent = state.sound ? "Sound on" : "Sound off";
   };
   soundButton.addEventListener("click", () => {
     state = { ...state, sound: !state.sound };

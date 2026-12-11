@@ -3,11 +3,11 @@
 // The JSON tool: live validation with the exact line and column, formatting,
 // minifying, a collapsible tree and the path query.
 import { JSON_STARTERS } from "../examples.js";
-import { burst, chime, countTo, enter } from "../fx.js";
+import { chime, circleMark, countTo, enter } from "../fx.js";
 import { evaluatePath, formatPath, parsePathQuery } from "../json/path-query.js";
 import { parseJson, serialize } from "../json/parser.js";
 import { ancestorIds, countValues, previewOf, visibleRows } from "../json/tree.js";
-import { byId, clear, h } from "./dom.js";
+import { byId, clear, h, icon } from "./dom.js";
 
 /** @typedef {import("../json/parser.js").JsonNode} JsonNode */
 
@@ -102,8 +102,8 @@ export function initJsonView(soundOn) {
   function showEmpty() {
     statusBox.dataset.state = "idle";
     statusText.textContent = "Paste or type JSON to check it.";
-    iconOk.hidden = true;
-    iconBad.hidden = true;
+    iconOk.toggleAttribute("hidden", true);
+    iconBad.toggleAttribute("hidden", true);
     caret.hidden = true;
     countTo(count, 0);
   }
@@ -113,14 +113,14 @@ export function initJsonView(soundOn) {
     statusBox.dataset.state = "valid";
     const n = countValues(root);
     statusText.textContent = `Valid JSON. It holds ${n} ${n === 1 ? "value" : "values"}.`;
-    iconBad.hidden = true;
-    iconOk.hidden = false;
+    iconBad.toggleAttribute("hidden", true);
+    iconOk.toggleAttribute("hidden", false);
     replayClass(iconOk, "draw");
     caret.hidden = true;
     countTo(count, n);
     if (!everValid) {
       everValid = true;
-      if (fxLayer) burst(iconOk, fxLayer);
+      circleMark(iconOk, fxLayer);
       chime(soundOn());
     }
   }
@@ -129,11 +129,18 @@ export function initJsonView(soundOn) {
   function showError(error) {
     statusBox.dataset.state = "invalid";
     statusText.textContent = `Not valid JSON. Line ${error.line}, column ${error.column}: ${error.message}`;
-    iconOk.hidden = true;
-    iconBad.hidden = false;
+    iconOk.toggleAttribute("hidden", true);
+    iconBad.toggleAttribute("hidden", false);
     replayClass(iconBad, "draw");
     caret.hidden = false;
-    caret.textContent = `${error.lineText}\n${" ".repeat(Math.max(0, error.column - 1))}^ here`;
+    // The offending line as set, then the editor's caret under the exact column.
+    caret.replaceChildren(
+      h("span", { className: "caret-line", text: error.lineText }),
+      "\n",
+      " ".repeat(Math.max(0, error.column - 1)),
+      h("span", { className: "caret-mark", text: "^" }),
+      h("span", { className: "caret-note", text: " here" }),
+    );
     countTo(count, 0);
   }
 
@@ -187,16 +194,19 @@ export function initJsonView(soundOn) {
       const isNew = !shownIds.has(row.id);
       const label = row.segments.length === 0 ? "(whole document)" : row.node.keyRaw !== null ? row.node.keyRaw : `[${String(row.segments[row.segments.length - 1])}]`;
       const twisty = row.expandable
-        ? h("button", {
-            className: "twisty",
-            text: row.expanded ? "▾" : "▸",
-            attrs: {
-              type: "button",
-              "aria-expanded": String(row.expanded),
-              "aria-label": `${row.expanded ? "Collapse" : "Expand"} ${label}`,
+        ? h(
+            "button",
+            {
+              className: "twisty",
+              attrs: {
+                type: "button",
+                "aria-expanded": String(row.expanded),
+                "aria-label": `${row.expanded ? "Collapse" : "Expand"} ${label}`,
+              },
+              on: { click: () => toggle(row.id) },
             },
-            on: { click: () => toggle(row.id) },
-          })
+            [icon(["M9 6l6 6-6 6"])],
+          )
         : h("span", { className: "twisty-spacer", attrs: { "aria-hidden": "true" } });
       const item = h(
         "li",
